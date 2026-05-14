@@ -1,0 +1,85 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  name      String?
+  email     String   @unique
+  password  String
+  bio       String?
+  createdAt DateTime @default(now())
+  ratings   Rating[]
+  cart      UserBook[]
+}
+
+model Category {
+  id    Int    @id @default(autoincrement())
+  name  String @unique
+  books BookCategory[]
+}
+
+model Author {
+  id    Int    @id @default(autoincrement())
+  name  String
+  books BookAuthor[]
+}
+
+model Currency {
+  id    Int    @id @default(autoincrement())
+  name  String
+  code  String @unique
+  books Book[]
+}
+
+model Book {
+  id          Int      @id @default(autoincrement())
+  title       String
+  year        Int
+  price       Decimal
+  currencyId  Int
+  rating      Decimal  @default(0)
+  currency    Currency @relation(fields: [currencyId], references: [id])
+  authors     BookAuthor[]
+  categories  BookCategory[]
+  ratings     Rating[]
+  cartUsers   UserBook[]
+}
+
+model BookAuthor {
+  bookId   Int
+  authorId Int
+  book     Book    @relation(fields: [bookId], references: [id], onDelete: Cascade)
+  author   Author  @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  @@id([bookId, authorId])
+}
+
+model BookCategory {
+  bookId     Int
+  categoryId Int
+  book       Book      @relation(fields: [bookId], references: [id], onDelete: Cascade)
+  category   Category  @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  @@id([bookId, categoryId])
+}
+
+model Rating {
+  id      Int    @id @default(autoincrement())
+  value   Int    @db.SmallInt
+  userId  Int
+  bookId  Int
+  user    User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  book    Book   @relation(fields: [bookId], references: [id], onDelete: Cascade)
+}
+
+model UserBook {
+  userId  Int
+  bookId  Int
+  user    User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  book    Book @relation(fields: [bookId], references: [id], onDelete: Cascade)
+  @@id([userId, bookId])
+}
